@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZarrinWear | VIP Luxury Clothing</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="welcome-modal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-logo">ZARRIN<span>WEAR</span></div>
+        <h2>WELCOME TO ZARRINWEAR</h2>
+        <p>Discover the finest luxury clothing and premium fabrics curated for the elite. Our collection brings together timeless elegance and modern sophistication.</p>
+        <div class="pc-notice">
+            <i class="fas fa-desktop"></i>
+            <span>Please use Laptop/PC for Full Experience</span>
+        </div>
+        <button class="modal-btn" onclick="closeWelcomeModal()">EXPLORE NOW</button>
+    </div>
+</div>
+
+
+    <div id="search-bar">
+        <input type="text" id="main-search" placeholder="Search our premium collection...">
+        <i class="fas fa-times" style="color:var(--gold); cursor:pointer; margin-left:20px" onclick="toggleSearch()"></i>
+    </div>
+
+    <div class="overlay-bg" id="ui-overlay" onclick="closePanels()"></div>
+
+    <div class="side-panel" id="profile-panel">
+        <i class="fas fa-times close-panel" onclick="toggleProfile()"></i>
+        <h2 style="font-family:'Playfair Display'; color:var(--gold); margin-bottom:30px">My Account</h2>
+        <div class="panel-menu-item" onclick="showPage('my-profile-page'); toggleProfile()"><i class="fas fa-user-edit"></i> My Profile</div>
+        <div class="panel-menu-item" onclick="showPage('orders-page'); toggleProfile()"><i class="fas fa-shopping-basket"></i> Active Orders</div>
+        <div class="panel-menu-item" onclick="showPage('address-book-page'); toggleProfile()"><i class="fas fa-map-marked-alt"></i> Address Book</div>
+        <div class="panel-menu-item" onclick="showPage('payment-methods-page'); toggleProfile()"><i class="fas fa-credit-card"></i> Payment Methods</div>
+        <div class="panel-menu-item"><i class="fas fa-cog"></i> Settings</div>
+        <div class="panel-menu-item" style="margin-top:40px; color:#ff4444; border:none"><i class="fas fa-sign-out-alt"></i> Logout Account</div>
+    </div>
+
+    <div class="side-panel" id="cart-panel">
+        <i class="fas fa-times close-panel" onclick="toggleCart()"></i>
+        <h2 style="font-family:'Playfair Display'; color:var(--gold); margin-bottom:30px">Shopping Bag</h2>
+        <div id="cart-items-list" style="margin-top:20px;">
+            <div id="cart-content" style="color:#666; text-align:center; margin-top:50px">
+                <i class="fas fa-shopping-bag" style="font-size:40px; margin-bottom:10px"></i>
+                <p>Your bag is empty.</p>
+            </div>
+        </div>
+        <button class="buy-btn" style="position:absolute; bottom:30px; width:82%" onclick="showPage('checkout-page'); toggleCart()">Checkout Now</button>
+    </div>
+
+    <nav class="navbar">
+        <div class="menu-toggle" id="mobile-menu" onclick="toggleMobileMenu()" style="color:var(--gold); font-size:24px; cursor:pointer; display:none;">
+            <i class="fas fa-bars"></i>
+        </div>
+
+        <div class="logo" onclick="window.location.reload()">ZARRIN<span>WEAR</span></div>
+        
+        <ul class="nav-links" id="nav-menu">
+            <li><a href="#" onclick="showPage('home-content'); closeMobileMenu()">Home</a></li>
+            <li><a href="#" onclick="showPage('collection-page'); closeMobileMenu()">Collection</a></li>
+            <li><a href="#" onclick="showPage('brands-page'); closeMobileMenu()">Brands</a></li>
+            <li><a href="#" onclick="showPage('about-section'); closeMobileMenu()">About Us</a></li>
+        </ul>
+        
+        <div class="nav-icons">
+    <i class="fas fa-search" onclick="toggleSearch()"></i>
+    <div style="position: relative; display: inline-block;">
+        <i class="fas fa-shopping-bag" onclick="toggleCart()"></i>
+        <span id="bag-count" style="position: absolute; top: -10px; right: -10px; background: var(--gold); color: black; font-size: 10px; padding: 2px 6px; border-radius: 50%; font-weight: bold;">0</span>
+    </div>
+    <i class="fas fa-user" onclick="toggleProfile()"></i>
+</div>
+
+    </nav>
+
+    <div id="home-content">
+        <header class="hero-banner">
+            <div class="hero-content">
+                <h1>ZARRIN OFFICIAL</h1>
+                <p>Premium Clothes For The Elite</p>
+                <button class="gold-btn" onclick="showPage('collection-page')">Explore Collection</button>
+            </div>
+        </header>
+
+        <section class="products">
+            <h2 class="section-title">Luxury Arrivals</h2>
+            <div class="product-grid" id="product-list"></div>
+        </section>
+    </div>
+
+    <div id="collection-page" style="display: none;">
+        <div class="collection-header">
+            <div class="collection-title-container">
+                <div class="collection-bg-text">ZARRIN</div>
+                <h1 class="collection-main-title">OUR COLLECTION</h1>
+            </div>
+            <p class="collection-subtitle">Exquisite designs curated for the modern lifestyle.</p>
+        </div>
+
+        <div class="collection-controls">
+            <div class="filter-group">
+                <button class="filter-tab active" onclick="filterCollection('all', this)">ALL ITEMS</button>
+                <button class="filter-tab" onclick="filterCollection('men', this)">MEN</button>
+                <button class="filter-tab" onclick="filterCollection('women', this)">WOMEN</button>
+                <button class="filter-tab" onclick="filterCollection('child', this)">KIDS</button>
+            </div>
+            <div class="sort-group">
+                <select class="custom-sort" onchange="sortProducts(this.value)">
+                    <option disabled selected>SORT BY</option>
+                    <option value="new">Newest First</option>
+                    <option value="low">Price: Low to High</option>
+                    <option value="high">Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+
+        <section class="products">
+            <div class="product-grid" id="full-collection-list"></div>
+        </section>
+    </div>
+
+    <div id="brands-page" style="display: none;">
+        <div class="brands-header">
+          
+            <div class="brands-title-wrapper">
+                <div class="brands-bg-text">BRANDS</div>
+                <h1 class="brands-main-title">Premium Brands</h1>
+            </div>
+            <p class="brands-subtitle">Curated luxury labels from Pakistan & beyond</p>
+        </div>
+
+        <section class="featured-brand-section">
+            <div class="featured-brand-card">
+                <div class="brand-info">
+                    <span class="badge"><i class="fas fa-crown"></i> FEATURED BRAND OF THE MONTH</span>
+                    <h2>Khaadi Luxe</h2>
+                    <p>Pakistan's most iconic luxury fabric house. Known for hand-woven textiles, rich embroideries, and timeless silhouettes that define elite fashion across the subcontinent.</p>
+                    <button class="brand-explore-btn">EXPLORE BRAND <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="brand-logo-box"><span>KL</span></div>
+            </div>
+        </section>
+
+        <section class="all-brands-section">
+            <h2 class="section-label">All Brands</h2>
+            <div class="brands-grid">
+                <div class="brand-item-card"><div class="exclusive-badge">EXCLUSIVE</div><div class="brand-icon-circle"><i class="fas fa-gem"></i></div><h3>Sana Safinaz</h3><p class="location">PAKISTAN - LAHORE</p><p class="desc">Luxury pret and formal wear with premium stitching.</p><span class="item-count">42 Items</span></div>
+                <div class="brand-item-card"><div class="brand-icon-circle"><i class="fas fa-crown"></i></div><h3>Maria B.</h3><p class="location">PAKISTAN - KARACHI</p><p class="desc">Renowned for bridal and embroidered lawn suits.</p><span class="item-count">38 Items</span></div>
+                <div class="brand-item-card"><div class="new-badge">NEW</div><div class="brand-icon-circle"><i class="fas fa-star"></i></div><h3>Elan</h3><p class="location">PAKISTAN - LAHORE</p><p class="desc">Contemporary luxury with a minimalist aesthetic.</p><span class="item-count">27 Items</span></div>
+                <div class="brand-item-card"><div class="brand-icon-circle"><i class="fas fa-tshirt"></i></div><h3>Gul Ahmed</h3><p class="location">PAKISTAN - KARACHI</p><p class="desc">Heritage fabric brand with a century of excellence.</p><span class="item-count">55 Items</span></div>
+                <div class="brand-item-card"><div class="brand-icon-circle"><i class="fas fa-leaf"></i></div><h3>Sapphire</h3><p class="location">PAKISTAN</p><p class="desc">Elite high-street fashion and luxury wear.</p></div>
+                <div class="brand-item-card"><div class="brand-icon-circle"><i class="fas fa-moon"></i></div><h3>Nishat Linen</h3><p class="location">PAKISTAN</p><p class="desc">Authentic Pakistani fabrics and designs.</p></div>
+                <div class="brand-item-card"><div class="brand-icon-circle"><i class="fas fa-sun"></i></div><h3>J. Junaid Jamshed</h3><p class="location">PAKISTAN</p><p class="desc">Soul of eastern tradition and grace.</p></div>
+                <div class="brand-item-card"><div class="brand-icon-circle"><i class="fas fa-gem"></i></div><h3>Asim Jofa</h3><p class="location">KARACHI</p><p class="desc">Royal embroideries and premium collections.</p></div>
+                <div class="brand-item-card"><div class="brand-icon-circle"><i class="fas fa-crown"></i></div><h3>HSY</h3><p class="location">LAHORE</p><p class="desc">The King of Pakistani Couture.</p></div>
+                <div class="brand-item-card"><div class="brand-icon-circle"><i class="fas fa-star"></i></div><h3>Ali Xeeshan</h3><p class="location">LAHORE</p><p class="desc">Avant-garde bridal and luxury pret.</p></div>
+                <div class="brand-item-card"><h3>Zainab Chottani</h3><p class="location">KARACHI</p></div>
+                <div class="brand-item-card"><h3>Faraz Manan</h3><p class="location">LAHORE</p></div>
+                <div class="brand-item-card"><h3>Nomi Ansari</h3><p class="location">KARACHI</p></div>
+                <div class="brand-item-card"><h3>Zara Shahjahan</h3><p class="location">PAKISTAN</p></div>
+                <div class="brand-item-card"><h3>Ethnic</h3><p class="location">PAKISTAN</p></div>
+                <div class="brand-item-card"><h3>Generations</h3><p class="location">LAHORE</p></div>
+                <div class="brand-item-card"><h3>Bonanza Satrangi</h3><p class="location">KARACHI</p></div>
+                <div class="brand-item-card"><h3>Alkaram Studio</h3><p class="location">KARACHI</p></div>
+                <div class="brand-item-card"><h3>Cross Stitch</h3><p class="location">PAKISTAN</p></div>
+                <div class="brand-item-card"><h3>Beechtree</h3><p class="location">PAKISTAN</p></div>
+                <div class="brand-item-card"><h3>Limelight</h3><p class="location">LAHORE</p></div>
+                <div class="brand-item-card"><h3>Agha Noor</h3><p class="location">KARACHI</p></div>
+                <div class="brand-item-card"><h3>Charizma</h3><p class="location">PAKISTAN</p></div>
+                <div class="brand-item-card"><h3>Outfitters</h3><p class="location">PAKISTAN</p></div>
+                <div class="brand-item-card"><h3>Breakout</h3><p class="location">PAKISTAN</p></div>
+                
+                <div class="brand-item-card"><div class="luxury-badge">GLOBAL</div><h3>Gucci</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Louis Vuitton</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Prada</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Dior</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Versace</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Chanel</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Hermès</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Burberry</h3><p class="location">UK</p></div>
+                <div class="brand-item-card"><h3>Saint Laurent</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Balenciaga</h3><p class="location">SPAIN</p></div>
+                <div class="brand-item-card"><h3>Valentino</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Armani</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Fendi</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Givenchy</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Dolce & Gabbana</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Off-White</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Tom Ford</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Ralph Lauren</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Calvin Klein</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Tommy Hilfiger</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Lacoste</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Levi's</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Zara</h3><p class="location">SPAIN</p></div>
+                <div class="brand-item-card"><h3>H&M</h3><p class="location">SWEDEN</p></div>
+                <div class="brand-item-card"><h3>Nike</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Adidas</h3><p class="location">GERMANY</p></div>
+                <div class="brand-item-card"><h3>Puma</h3><p class="location">GERMANY</p></div>
+                <div class="brand-item-card"><h3>Hugo Boss</h3><p class="location">GERMANY</p></div>
+                <div class="brand-item-card"><h3>Diesel</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Coach</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Michael Kors</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Bottega Veneta</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Celine</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Kenzo</h3><p class="location">JAPAN</p></div>
+                <div class="brand-item-card"><h3>Balmain</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Alexander McQueen</h3><p class="location">UK</p></div>
+                <div class="brand-item-card"><h3>Loewe</h3><p class="location">SPAIN</p></div>
+                <div class="brand-item-card"><h3>Jacquemus</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Supreme</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Fear of God</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Moncler</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Stone Island</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Bape</h3><p class="location">JAPAN</p></div>
+                <div class="brand-item-card"><h3>Amiri</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Palm Angels</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Rick Owens</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Maison Margiela</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Cartier</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Tiffany & Co.</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Bvlgari</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Rolex Luxury</h3><p class="location">SWISS</p></div>
+                <div class="brand-item-card"><h3>Omega</h3><p class="location">SWISS</p></div>
+                <div class="brand-item-card"><h3>Hublot</h3><p class="location">SWISS</p></div>
+                <div class="brand-item-card"><h3>Tag Heuer</h3><p class="location">SWISS</p></div>
+                <div class="brand-item-card"><h3>Moschino</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Dsquared2</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Philipp Plein</h3><p class="location">GERMANY</p></div>
+                <div class="brand-item-card"><h3>Loro Piana</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Brunello Cucinelli</h3><p class="location">ITALY</p></div>
+                <div class="brand-item-card"><h3>Zimmermann</h3><p class="location">AUSTRALIA</p></div>
+                <div class="brand-item-card"><h3>Kate Spade</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>MCM</h3><p class="location">GERMANY</p></div>
+                <div class="brand-item-card"><h3>Goyard</h3><p class="location">FRANCE</p></div>
+                <div class="brand-item-card"><h3>Chrome Hearts</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Vera Wang</h3><p class="location">USA</p></div>
+                <div class="brand-item-card"><h3>Rimowa</h3><p class="location">GERMANY</p></div>
+            </div>
+        </section>
+    </div>
+
+    <div id="about-section" class="about-page-wrapper" style="display: none;">
+        
+        <section class="about-hero">
+            <h5>OUR STORY</h5>
+            <h2>Dressed in <span>Gold</span>,<br>Built for Legends</h2>
+            <p>ZarrinWear was born from a singular obsession — to bring the finest fabrics, the most exquisite designs, and the true meaning of luxury to those who refuse anything less than extraordinary.</p>
+        </section>
+
+        <section class="about-stats">
+            <div class="stat-box"><h3>5+</h3><p>YEARS OF EXCELLENCE</p></div>
+            <div class="stat-box"><h3>12K+</h3><p>HAPPY CLIENTS</p></div>
+            <div class="stat-box"><h3>80+</h3><p>PREMIUM BRANDS</p></div>
+            <div class="stat-box"><h3>500+</h3><p>LUXURY PRODUCTS</p></div>
+        </section>
+
+        <section class="story-detail">
+            <div class="story-image"><div class="gold-image-frame"></div></div>
+            <div class="story-text">
+                <h2>From Multan to the World — Our Story</h2>
+                <p>ZarrinWear started in the heart of Multan — a city known for its rich textile heritage and centuries-old craftsmanship. Our founder, driven by a passion for authentic luxury, set out to create a platform that honoured Pakistan's finest fashion while meeting international standards.</p>
+                <p>We began with a small curated selection of handwoven fabrics and designer pieces. Today, ZarrinWear is trusted by thousands of discerning customers across Pakistan who demand nothing but the best.</p>
+                <blockquote class="gold-quote">
+                    "Luxury is not a price tag — it is a feeling we craft in every thread."
+                </blockquote>
+                <p>Every piece in our collection is hand-selected, quality-verified, and crafted to make you feel like royalty — because at ZarrinWear, you are.</p>
+            </div>
+        </section>
+
+        <section class="values-section">
+            <h2 class="section-title">What We Stand For</h2>
+            <p class="section-subtitle">Our core values guide every decision we make</p>
+            <div class="values-grid">
+                <div class="value-card"><i class="fas fa-gem"></i><h3>Unmatched Quality</h3><p>Every item is rigorously vetted. We stock only pieces that meet our strict standard of excellence — no compromises, ever.</p></div>
+                <div class="value-card"><i class="fas fa-handshake"></i><h3>Trust & Authenticity</h3><p>100% authentic products, transparent pricing, and genuine customer relationships built on honesty and respect.</p></div>
+                <div class="value-card"><i class="fas fa-crown"></i><h3>Elite Experience</h3><p>From browsing to delivery, we craft every touchpoint to feel like a VIP experience. You deserve nothing less.</p></div>
+            </div>
+        </section>
+
+        <section class="team-section">
+            <h2 class="section-title">The People Behind ZarrinWear</h2>
+            <p class="section-subtitle">A passionate team dedicated to bringing you the finest in luxury fashion</p>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="member-img-circle"><i class="fas fa-user"></i></div>
+                    <h4>SAJAWAL NAZEER</h4>
+                    <p class="role">FOUNDER & CEO</p>
+                    <p class="desc">Visionary behind ZarrinWear's luxury-first philosophy. 10+ years in Pakistan's fashion industry.</p>
+                </div>
+                <div class="team-card">
+                    <div class="member-img-circle"><i class="fas fa-user"></i></div>
+                    <h4>M****</h4>
+                    <p class="role">CREATIVE DIRECTOR</p>
+                    <p class="desc">Award-winning designer who curates every collection with an obsessive eye for elegance.</p>
+                </div>
+                <div class="team-card">
+                    <div class="member-img-circle"><i class="fas fa-user"></i></div>
+                    <h4>Aliyan Ansari</h4>
+                    <p class="role">HEAD OF OPERATIONS</p>
+                    <p class="desc">Ensures every order reaches you with the speed and care it deserves. Logistics expert.</p>
+                </div>
+                <div class="team-card">
+                    <div class="member-img-circle"><i class="fas fa-user"></i></div>
+                    <h4>Malik Adnan</h4>
+                    <p class="role">CUSTOMER RELATIONS</p>
+                    <p class="desc">Your go-to person for any query. Malik ensures every client feels heard and valued.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="about-contact">
+            <div class="contact-info">
+                <h2>Get in Touch</h2>
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div><strong>ADDRESS</strong><br>Hussain Agahi, Multan, Punjab, Pakistan</div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <div><strong>PHONE</strong><br>+92 300 1234567</div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-envelope"></i>
+                    <div><strong>EMAIL</strong><br>hello@zarrinwear.pk</div>
+                </div>
+            </div>
+            <div class="contact-form-box">
+                <h4>Send Us a Message</h4>
+                <form>
+                    <div class="form-row"><input type="text" placeholder="Your Name"><input type="email" placeholder="Your Email"></div>
+                    <input type="text" placeholder="Subject">
+                    <textarea placeholder="Your message..."></textarea>
+                    <button type="submit" class="send-btn">SEND MESSAGE <i class="fas fa-arrow-right"></i></button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <div id="product-detail-page" style="display:none; padding: 100px 8%; background: var(--black);">
+        <p class="brands-breadcrumb" onclick="showPage('collection-page')" style="cursor:pointer; color: var(--gold);"> <i class="fas fa-arrow-left"></i> Back to Collection</p>
+        <div class="story-detail" style="margin-top: 40px; display: flex; gap: 50px;">
+            <div class="story-image" style="flex:1;">
+                <div class="gold-image-frame" id="detail-img-container" style="border: 1px solid var(--gold); height: 500px;">
+                    <img id="detail-main-img" src="" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+            </div>
+            <div class="story-text" style="flex:1;">
+                <h1 id="detail-title" style="font-family:'Playfair Display'; font-size:45px; color:var(--gold);"></h1>
+                <h3 id="detail-price" style="font-size:28px; margin: 20px 0; color:white;"></h3>
+                <p id="detail-desc" style="color:var(--gray-text); line-height:1.8; margin-bottom:30px;"></p>
+                
+                <div style="display:flex; gap:15px; margin-bottom:40px;">
+                    <button class="gold-btn" style="flex:1" onclick="showPage('checkout-page')">BUY NOW</button>
+                    <button class="buy-btn" style="flex:1" id="add-to-bag-btn" onclick="handleAddToCart()">ADD TO BAG</button>
+
+                </div>
+
+                <div class="rating-box" style="border-top:1px solid #222; padding-top:30px;">
+                    <h4 style="color:var(--gold); margin-bottom:10px;">Customer Reviews & Ratings</h4>
+                    <div class="stars" id="star-rating-container" style="color:var(--gold); font-size:20px; cursor: pointer;">
+                        <i class="far fa-star" data-value="1"></i>
+                        <i class="far fa-star" data-value="2"></i>
+                        <i class="far fa-star" data-value="3"></i>
+                        <i class="far fa-star" data-value="4"></i>
+                        <i class="far fa-star" data-value="5"></i>
+                    </div>
+                    <p style="font-size: 12px; color: #555; margin-top: 10px;">Click stars to rate this product</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="checkout-page" style="display:none; padding: 100px 8%; background: #050505;">
+        <h2 class="section-title">Checkout</h2>
+        <div class="about-contact" style="margin-top:50px; display: flex; gap: 50px;">
+            <div class="contact-form-box" style="flex:1.5;">
+                <form id="order-form" onsubmit="placeOrder(event)">
+                    <h4 style="color:var(--gold); margin-bottom:20px;">Shipping Details</h4>
+                    <div class="form-row" style="display: flex; gap: 15px;">
+                        <input type="text" name="full_name" placeholder="Full Name" required style="flex:1;">
+                        <input type="email" name="email" placeholder="Email Address" required style="flex:1;">
+                    </div>
+                    <input type="text" name="phone" placeholder="WhatsApp Number" required>
+                    <textarea name="address" placeholder="Shipping Address (City, Area, House No.)" required></textarea>
+                    
+                    <h4 style="color:var(--gold); margin-bottom:20px; margin-top:30px;">Payment Method</h4>
+                    <select name="payment_method" class="custom-sort" style="width:100%; margin-bottom:20px; background: #111; color: white; padding: 10px;" required>
+                        <option value="cod">Cash On Delivery (COD)</option>
+                        <option value="jazzcash">JazzCash / Easypaisa</option>
+                        <option value="bank">Debit / Credit Card</option>
+                    </select>
+                    <button type="submit" class="gold-btn" style="width:100%;">PLACE ORDER</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="orders-page" style="display:none; padding: 100px 8%; background: var(--black); min-height:80vh;">
+        <div class="page-back-nav" onclick="showPage('home-content')">
+            <i class="fas fa-arrow-left"></i> 
+        </div>
+
+        <h2 class="section-title">My Orders</h2>
+        <div id="user-orders-list" style="margin-top:50px;">
+            <p style="text-align:center; color:#555;">No active orders found.</p>
+        </div>
+    </div>
+
+    <div id="address-book-page" style="display:none; padding: 80px 8%; background: var(--black); min-height:100vh;">
+        <div class="profile-header" style="display: flex; align-items: center; margin-bottom: 40px;">
+            <i class="fas fa-arrow-left" onclick="showPage('home-content')" style="color: var(--gold); font-size: 24px; cursor: pointer; margin-right: 20px;"></i>
+            <h2 class="section-title" style="margin: 0;">Address Book</h2>
+        </div>
+
+        <div class="profile-container" style="max-width: 700px; margin: 0 auto;">
+            <div class="contact-form-box" style="margin-bottom: 40px;">
+                <h4 style="color:var(--gold); margin-bottom:20px;">Add New Address</h4>
+                <textarea id="new-address-input" placeholder="Enter your full address (House #, Street, Area, City)..." style="min-height: 120px;"></textarea>
+                <button class="gold-btn" style="width:100%; margin-top:15px;" onclick="saveUserAddress()">SAVE ADDRESS</button>
+            </div>
+
+            <h4 style="color:var(--gold); margin-bottom:20px;">Your Saved Addresses</h4>
+            <div id="saved-addresses-list">
+                <p style="color: #444; text-align: center; margin-top: 20px;">No saved addresses yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="payment-methods-page" style="display:none; padding: 80px 8%; background: var(--black); min-height:100vh;">
+        <div class="profile-header" style="display: flex; align-items: center; margin-bottom: 40px;">
+            <i class="fas fa-arrow-left" onclick="showPage('home-content')" style="color: var(--gold); font-size: 24px; cursor: pointer; margin-right: 20px;"></i>
+            <h2 class="section-title" style="margin: 0;">Payment Methods</h2>
+        </div>
+
+        <div class="profile-container" style="max-width: 800px; margin: 0 auto;">
+            <div class="values-grid">
+                <div class="value-card" onclick="showPaymentAlert('ZarrinWallet')" style="cursor:pointer; border: 1px solid #222;">
+                    <i class="fas fa-wallet" style="color:var(--gold);"></i>
+                    <h3>Zarrin Wallet</h3>
+                    <p>Exclusive digital wallet for VIP members. Manage your credits and instant refunds easily.</p>
+                </div>
+
+                <div class="value-card" onclick="showPaymentAlert('JazzCash')" style="cursor:pointer; border: 1px solid #222;">
+                    <i class="fas fa-mobile-alt" style="color:var(--gold);"></i>
+                    <h3>JazzCash</h3>
+                    <p>Fast and secure mobile payments directly from your JazzCash account.</p>
+                </div>
+
+                <div class="value-card" onclick="showPaymentAlert('EasyPaisa')" style="cursor:pointer; border: 1px solid #222;">
+                    <i class="fas fa-money-bill-wave" style="color:var(--gold);"></i>
+                    <h3>EasyPaisa</h3>
+                    <p>Pay instantly using Pakistan's most trusted mobile wallet service.</p>
+                </div>
+
+                <div class="value-card" onclick="showPaymentAlert('Card')" style="cursor:pointer; border: 1px solid #222;">
+                    <i class="fas fa-credit-card" style="color:var(--gold);"></i>
+                    <h3>Debit / Credit Card</h3>
+                    <p>Secure online transactions via Visa, MasterCard, or UnionPay.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="my-profile-page" style="display:none; padding: 80px 8%; background: var(--black); min-height:100vh;">
+        <div class="profile-header" style="display: flex; align-items: center; margin-bottom: 40px;">
+            <i class="fas fa-arrow-left" onclick="showPage('home-content')" style="color: var(--gold); font-size: 24px; cursor: pointer; margin-right: 20px;"></i>
+            <h2 class="section-title" style="margin: 0;">My Profile</h2>
+        </div>
+
+        <div class="profile-container" style="max-width: 600px; margin: 0 auto; text-align: center;">
+            <div class="profile-img-wrapper" style="position: relative; width: 150px; height: 150px; margin: 0 auto 30px;">
+                <img id="user-profile-pic" src="https://via.placeholder.com/150" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold);">
+                <label for="profile-upload" style="position: absolute; bottom: 5px; right: 5px; background: var(--gold); width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.5);">
+                    <i class="fas fa-camera" style="color: black; font-size: 16px;"></i>
+                </label>
+                <input type="file" id="profile-upload" style="display: none;" accept="image/*" onchange="uploadProfilePic(event)">
+            </div>
+
+            <div class="profile-info-card" style="background: #0a0a0a; border: 1px solid #111; padding: 25px; border-radius: 10px; margin-bottom: 20px; position: relative;">
+                <label style="display: block; color: var(--gold); font-size: 12px; letter-spacing: 1px; margin-bottom: 5px; text-transform: uppercase;">Full Name</label>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+                    <h3 id="display-user-name" style="color: white; margin: 0; font-family: 'Playfair Display'; font-size: 24px;">Zarrin Member</h3>
+                    <i class="fas fa-edit" onclick="editUserName()" style="color: #444; cursor: pointer; font-size: 18px;"></i>
+                </div>
+            </div>
+
+            <div class="profile-info-card" style="background: #0a0a0a; border: 1px solid #111; padding: 25px; border-radius: 10px; position: relative;">
+                <label style="display: block; color: var(--gold); font-size: 12px; letter-spacing: 1px; margin-bottom: 5px; text-transform: uppercase;">Email Address</label>
+                <h3 id="display-user-email" style="color: #666; margin: 0; font-size: 18px;">member@zarrinwear.pk</h3>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <div class="footer-container">
+            <div class="footer-box">
+                <h3>ZARRINWEAR</h3>
+                <p>ZarrinWear brings you the finest quality fabrics with a touch of gold and elegance.</p>
+                <div class="social-icons" style="margin-top: 15px;">
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-facebook-f"></i>
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+            </div>
+            <div class="footer-box">
+                <h4>NAVIGATE</h4>
+                <ul>
+                    <li><a href="#" onclick="showPage('home-content')">Home</a></li>
+                    <li><a href="#" onclick="showPage('collection-page')">Collection</a></li>
+                    <li><a href="#" onclick="showPage('brands-page')">Brands</a></li>
+                    <li><a href="#" onclick="showPage('about-section')">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-box">
+                <h4>HELP</h4>
+                <ul>
+                    <li><a href="#" onclick="showPage('orders-page')">Track Order</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Shipping</a></li>
+                </ul>
+            </div>
+            <div class="footer-box">
+                <h4>NEWSLETTER</h4>
+                <input type="email" placeholder="Your Email" style="padding:10px; background:#111; border:1px solid #c5a059; color:white; width:100%; margin-top:10px;">
+                <button class="gold-btn" style="width: 100%; margin-top: 10px; padding: 10px;">SUBSCRIBE</button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+           Copywrite &copy; 2026 zarrinwear.com | Crafted for Perfection.
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
